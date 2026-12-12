@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#3f8264" />
+    <link rel="icon" href="data:," />
+    <title>Assistant de Marianne</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: #e8eef2;
+        color: #1d2b33;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 20px 16px 28px;
+      }
+      h1 {
+        margin: 4px 0 4px;
+        font-size: 34px;
+        line-height: 1.15;
+        font-weight: 800;
+        color: #23473a;
+        text-align: center;
+      }
+      .sous-titre {
+        margin: 0 0 18px;
+        font-size: 20px;
+        text-align: center;
+        color: #40555f;
+      }
+      .bandeau-sos {
+        background: #b3261e;
+        color: #fff;
+        font-size: 21px;
+        font-weight: 800;
+        text-align: center;
+        padding: 16px 14px;
+        border-radius: 16px;
+        margin-bottom: 18px;
+      }
+      .conversation {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .bulle {
+        font-size: 21px;
+        line-height: 1.45;
+        padding: 14px 16px;
+        border-radius: 18px;
+        max-width: 92%;
+        overflow-wrap: break-word;
+        white-space: pre-wrap;
+      }
+      .bulle-agent {
+        background: #ffffff;
+        color: #1d2b33;
+        align-self: flex-start;
+        border: 1px solid #cfdde5;
+        border-bottom-left-radius: 6px;
+      }
+      .bulle-utilisateur {
+        background: #3f8264;
+        color: #ffffff;
+        align-self: flex-end;
+        border-bottom-right-radius: 6px;
+      }
+      .reponses-rapides {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        min-height: 56px;
+      }
+      button:disabled { opacity: .55; cursor: wait; }
+      button:focus-visible, input:focus-visible {
+        outline: 4px solid #173b5c;
+        outline-offset: 2px;
+      }
+      .gros-bouton {
+        width: 100%;
+        min-height: 68px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #3f8264;
+        color: #fff;
+        font-size: 23px;
+        font-weight: 800;
+      }
+      .gros-bouton:active { background: #356e54; }
+      .gros-bouton.rouge-doux { background: #c0504a; }
+      .gros-bouton.rouge-doux:active { background: #a8433f; }
+      form.ecrire {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      form.ecrire input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 60px;
+        font: inherit;
+        font-size: 21px;
+        padding: 12px 14px;
+        border: 2px solid #9db4c0;
+        border-radius: 14px;
+        background: #fff;
+        color: #1d2b33;
+      }
+      form.ecrire input::placeholder { color: #5c707b; }
+      .bouton-envoyer {
+        flex: 0 0 auto;
+        min-height: 60px;
+        padding: 12px 20px;
+        border-radius: 14px;
+        background: #3f8264;
+        color: #fff;
+        font-size: 21px;
+        font-weight: 800;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .action {
+        flex: 1 1 140px;
+        min-height: 60px;
+        padding: 12px 10px;
+        border-radius: 14px;
+        background: #ffffff;
+        color: #23473a;
+        border: 2px solid #3f8264;
+        font-size: 20px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .action svg { width: 24px; height: 24px; flex: 0 0 auto; }
+      .action:active { background: #dcebe3; }
+      .statut {
+        display: none;
+        font-size: 20px;
+        line-height: 1.45;
+        background: #ffffff;
+        border: 1px solid #cfdde5;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+      }
+      .statut.visible { display: block; }
+      .alerte {
+        display: none;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.45;
+        background: #fff3cd;
+        color: #5c4300;
+        border: 2px solid #d9a400;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 18px;
+      }
+      .alerte.visible { display: block; }
+      .mention {
+        margin: 0;
+        font-size: 18px;
+        text-align: center;
+        color: #40555f;
+      }
+      @media (max-width: 420px) {
+        h1 { font-size: 30px; }
+        form.ecrire { flex-direction: column; }
+        .bouton-envoyer { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Assistant de Marianne</h1>
+      <p class="sous-titre">Discuter tranquillement, quelques mots à la fois.</p>
+
+      <div class="bandeau-sos">En cas de problème, utilisez votre bouton SOS physique.</div>
+
+      <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversation"></section>
+
+      <div class="statut" id="statut" role="status" aria-live="polite"></div>
+      <div class="alerte" id="alerte" role="alert"></div>
+
+      <div class="reponses-rapides" aria-label="Réponses rapides">
+        <button type="button" class="gros-bouton reponse-rapide">Ça va bien</button>
+        <button type="button" class="gros-bouton reponse-rapide">Je suis fatigué</button>
+        <button type="button" class="gros-bouton rouge-doux reponse-rapide">Je ne me sens pas bien</button>
+      </div>
+
+      <form class="ecrire" id="formulaire">
+        <input id="champ" type="text" autocomplete="off" placeholder="Écrivez ici…" aria-label="Votre message" />
+        <button type="submit" class="bouton-envoyer" id="envoyer">Envoyer</button>
+      </form>
+
+      <div class="actions">
+        <button type="button" class="action" id="parler">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          Parler
+        </button>
+        <button type="button" class="action" id="ecouter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          Écouter
+        </button>
+        <button type="button" class="action" id="recommencer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          Recommencer
+        </button>
+      </div>
+
+      <p class="mention">Marianne est prévenue seulement si vous dites que ça ne va pas.</p>
+    </main>
+
+    <script>
+      // ============================================================
+      // À REMPLACER PAR MARIANNE :
+      // CLE_ANON : colle ici la clé « anon public » de ton projet Supabase
+      // (dans Supabase : Project Settings > API > anon public).
+      // Ce n'est PAS la clé secrète Gemini : la clé Gemini reste cachée
+      // dans la fonction Supabase « rapid-endpoint », jamais dans cette page.
+      var CLE_ANON = "A_REMPLACER_PAR_TA_CLE_ANON";
+
+      // ALERTE_BRANCHE : laisse « false » tant que l'envoi de l'alerte
+      // à Marianne n'est pas branché. Passe à « true » seulement quand
+      // l'alerte part vraiment (SMS ou autre), après un test réussi.
+      var ALERTE_BRANCHE = false;
+      // ============================================================
+
+      var URL_FONCTION = "https://delkovpedimiaumrovog.supabase.co/functions/v1/rapid-endpoint";
+      var ACCUEIL = "Bonjour, c’est l’assistant de Marianne. Comment allez-vous aujourd’hui ?";
+
+      var conversationEl = document.getElementById("conversation");
+      var statutEl = document.getElementById("statut");
+      var alerteEl = document.getElementById("alerte");
+      var formulaire = document.getElementById("formulaire");
+      var champ = document.getElementById("champ");
+      var envoyerBtn = document.getElementById("envoyer");
+      var boutonsRapides = document.querySelectorAll(".reponse-rapide");
+
+      var historique = [];
+      var derniereReponseAgent = ACCUEIL;
+      var enAttente = false;
+
+      function afficherStatut(texte) {
+        statutEl.textContent = texte || "";
+        statutEl.classList.toggle("visible", Boolean(texte));
+      }
+
+      function afficherAlerte(texte) {
+        alerteEl.textContent = texte || "";
+        alerteEl.classList.toggle("visible", Boolean(texte));
+      }
+
+      function ajouterBulle(de, texte) {
+        var bulle = document.createElement("div");
+        bulle.className = "bulle " + (de === "user" ? "bulle-utilisateur" : "bulle-agent");
+        bulle.textContent = texte;
+        conversationEl.appendChild(bulle);
+        bulle.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      function demarrer() {
+        conversationEl.innerHTML = "";
+        historique = [{ from: "agent", text: ACCUEIL }];
+        derniereReponseAgent = ACCUEIL;
+        ajouterBulle("agent", ACCUEIL);
+        afficherStatut("");
+        afficherAlerte("");
+        champ.value = "";
+      }
+
+      function bloquerBoutons(bloque) {
+        enAttente = bloque;
+        envoyerBtn.disabled = bloque;
+        boutonsRapides.forEach(function (b) { b.disabled = bloque; });
+      }
+
+      function envoyerMessage(message) {
+        var texte = (message || "").trim();
+        if (!texte || enAttente) return;
+
+        // Historique envoyé à la fonction : les 8 derniers messages
+        // avant celui-ci (le message actuel part dans « message »).
+        var history = historique.slice(-8);
+
+        ajouterBulle("user", texte);
+        historique.push({ from: "user", text: texte });
+        champ.value = "";
+        afficherAlerte("");
+
+        if (CLE_ANON.indexOf("A_REMPLACER") === 0) {
+          afficherStatut("Test à terminer : la clé anon Supabase doit encore être ajoutée dans cette page.");
+          return;
+        }
+
+        bloquerBoutons(true);
+        afficherStatut("Je vous réponds…");
+
+        fetch(URL_FONCTION, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": CLE_ANON,
+            "Authorization": "Bearer " + CLE_ANON
+          },
+          body: JSON.stringify({ message: texte, history: history })
+        })
+          .then(function (reponse) {
+            if (!reponse.ok) throw new Error("HTTP " + reponse.status);
+            return reponse.json();
+          })
+          .then(function (donnees) {
+            var reply = donnees && typeof donnees.reply === "string" ? donnees.reply.trim() : "";
+            if (!reply) throw new Error("Réponse vide");
+            ajouterBulle("agent", reply);
+            historique.push({ from: "agent", text: reply });
+            derniereReponseAgent = reply;
+            afficherStatut("");
+            if (donnees.alert === true) {
+              if (ALERTE_BRANCHE) {
+                afficherAlerte("Marianne est prévenue. Si c’est urgent, appuyez aussi sur votre bouton SOS physique.");
+              } else {
+                afficherAlerte("Alerte détectée. Branchement de l’envoi à Marianne encore à faire avant l’installation.");
+              }
+            }
+          })
+          .catch(function () {
+            afficherStatut("Pardon, je n’ai pas pu vous répondre. Réessayez dans un moment. Si ça ne va pas, utilisez votre bouton SOS physique.");
+          })
+          .then(function () {
+            bloquerBoutons(false);
+          });
+      }
+
+      boutonsRapides.forEach(function (bouton) {
+        bouton.addEventListener("click", function () {
+          envoyerMessage(bouton.textContent);
+        });
+      });
+
+      formulaire.addEventListener("submit", function (e) {
+        e.preventDefault();
+        envoyerMessage(champ.value);
+      });
+
+      // --- Parler : reconnaissance vocale en français, relancée automatiquement ---
+      var boutonParler = document.getElementById("parler");
+      var contenuBoutonParler = boutonParler.innerHTML;
+      var reco = null;
+      var ecouteEnCours = false;
+      var texteEntendu = "";
+      var minuteurEnvoi = null;
+      var debutEcoute = 0;
+      var nombreRelances = 0;
+
+      function arreterEcoute(envoyerTexte) {
+        ecouteEnCours = false;
+        boutonParler.innerHTML = contenuBoutonParler;
+        if (minuteurEnvoi) {
+          clearTimeout(minuteurEnvoi);
+          minuteurEnvoi = null;
+        }
+        if (reco) {
+          try { reco.stop(); } catch (err) {}
+          reco = null;
+        }
+        var texte = texteEntendu.trim();
+        texteEntendu = "";
+        if (envoyerTexte && texte) {
+          champ.value = "";
+          afficherStatut("");
+          envoyerMessage(texte);
+        }
+      }
+
+      function programmerEnvoi() {
+        if (minuteurEnvoi) clearTimeout(minuteurEnvoi);
+        minuteurEnvoi = setTimeout(function () {
+          if (texteEntendu.trim()) arreterEcoute(true);
+        }, 1600);
+      }
+
+      function demarrerReconnaissance() {
+        var Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
+        reco = new Reconnaissance();
+        reco.lang = "fr-FR";
+        reco.continuous = true;
+        reco.interimResults = true;
+        reco.maxAlternatives = 1;
+
+        reco.onresult = function (e) {
+          var texteEnCours = "";
+          for (var i = e.resultIndex; i < e.results.length; i++) {
+            var morceau = e.results[i][0].transcript;
+            if (e.results[i].isFinal) {
+              texteEntendu = (texteEntendu + " " + morceau).trim();
+            } else {
+              texteEnCours += morceau;
+            }
+          }
+          champ.value = (texteEntendu + " " + texteEnCours).trim();
+          afficherStatut("Je vous écoute… parlez tranquillement, puis faites une petite pause.");
+          if (texteEntendu.trim()) programmerEnvoi();
+        };
+
+        reco.onerror = function (e) {
+          if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+            afficherStatut("Le micro n’est pas autorisé. Touchez le cadenas dans Chrome, puis autorisez le microphone.");
+            arreterEcoute(false);
+          }
+          // Pour no-speech, network ou aborted, onend relance automatiquement.
+        };
+
+        reco.onend = function () {
+          if (!ecouteEnCours) return;
+          var duree = Date.now() - debutEcoute;
+          if (duree < 30000 && nombreRelances < 8) {
+            nombreRelances++;
+            setTimeout(function () {
+              if (ecouteEnCours) {
+                try { demarrerReconnaissance(); } catch (err) {}
+              }
+            }, 250);
+          } else if (texteEntendu.trim()) {
+            arreterEcoute(true);
+          } else {
+            afficherStatut("Je n’ai pas bien entendu. Réessayez, ou touchez un des gros boutons.");
+            arreterEcoute(false);
+          }
+        };
+
+        reco.start();
+      }
+
+      boutonParler.addEventListener("click", function () {
+        if (ecouteEnCours) {
+          arreterEcoute(true);
+          return;
+        }
+        var Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Reconnaissance) {
+          afficherStatut("Le micro n’est pas disponible sur ce téléphone. Vous pouvez écrire, ou toucher un des gros boutons.");
+          return;
+        }
+        ecouteEnCours = true;
+        texteEntendu = "";
+        champ.value = "";
+        debutEcoute = Date.now();
+        nombreRelances = 0;
+        boutonParler.textContent = "Arrêter";
+        afficherStatut("Je vous écoute… parlez tranquillement, puis faites une petite pause.");
+        try {
+          demarrerReconnaissance();
+        } catch (err) {
+          afficherStatut("Le micro n’a pas pu démarrer. Réessayez dans quelques secondes.");
+          arreterEcoute(false);
+        }
+      });
+
+      // --- Écouter : lit la dernière réponse de l'agent ---
+      document.getElementById("ecouter").addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) {
+          afficherStatut("La lecture à voix haute n’est pas disponible sur ce téléphone.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        var lecture = new SpeechSynthesisUtterance(derniereReponseAgent);
+        lecture.lang = "fr-FR";
+        lecture.rate = 0.92;
+        var voix = window.speechSynthesis.getVoices();
+        for (var i = 0; i < voix.length; i++) {
+          if (voix[i].lang && voix[i].lang.toLowerCase().indexOf("fr") === 0) {
+            lecture.voice = voix[i];
+            break;
+          }
+        }
+        window.speechSynthesis.speak(lecture);
+      });
+
+      // --- Recommencer ---
+      document.getElementById("recommencer").addEventListener("click", function () {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        demarrer();
+      });
+
+      demarrer();
+    </script>
+  </body>
+</html>
