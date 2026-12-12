@@ -342,7 +342,7 @@
             derniereReponseAgent = reply;
             afficherStatut("");
             if (donnees.alert === true) {
-              if (ALERTE_BRANCHE) {
+              if (donnees.alertSent === true) {
                 afficherAlerte("Marianne est prévenue. Si c’est urgent, appuyez aussi sur votre bouton SOS physique.");
               } else {
                 afficherAlerte("Alerte détectée. Branchement de l’envoi à Marianne encore à faire avant l’installation.");
